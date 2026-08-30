@@ -465,10 +465,15 @@ class CSEvaluator:
 
     def _read_sql(self, dir_path: Path, layer: str, table: str) -> str:
         sql_name = self._sql_name_for_table(layer, table)
-        p = dir_path / 'sql' / layer / f'{sql_name}.sql'
-        if not p.exists():
+        layer_dir = dir_path / 'sql' / layer
+        direct_path = layer_dir / f'{sql_name}.sql'
+        if direct_path.is_file():
+            return direct_path.read_text(encoding='utf-8')
+
+        matches = list(layer_dir.rglob(f'{sql_name}.sql')) if layer_dir.is_dir() else []
+        if len(matches) != 1:
             return ''
-        return p.read_text(encoding='utf-8')
+        return matches[0].read_text(encoding='utf-8')
 
     def _process_sql(self, sql: str, layer: str, schema_name: str = None) -> str:
         import re
